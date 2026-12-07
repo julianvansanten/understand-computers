@@ -20,7 +20,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "prettier --check . && eslint . && node scripts/verify-source.mjs",
 		"format": "prettier --write .",
-		"test": "vitest run && python3 scripts/test-python.py",
+		"test": "vitest run && python3 scripts/test-python.py && node scripts/test-java.mjs",
 		"test:build": "node scripts/verify-build.mjs",
 		"pretest:e2e": "playwright install chromium",
 		"test:e2e": "playwright test"

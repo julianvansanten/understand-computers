@@ -64,7 +64,7 @@ export interface Visualization<P extends Parameters, S, A = never> {
 	 * Real, tested implementations, shown as extra tabs next to the pseudocode. Keyed by language
 	 * name (the tab label). Mark lines with a trailing `# @id` to follow frame.codeLine.
 	 */
-	code?: Record<string, (values: ParameterValues<P>) => string>;
+	code?: Record<string, (values: ParameterValues<P>, seed: number) => string>;
 }
 
 // The registry holds visualizations of many types; each is checked by defineVisualization.

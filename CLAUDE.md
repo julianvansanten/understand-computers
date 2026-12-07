@@ -26,6 +26,10 @@ npm run test:e2e       # Playwright + axe against build/ (installs its Chromium 
 ```
 
 - One unit test: `npx vitest run src/lib/subjects/algorithms/sorting` or `npx vitest run -t "name"`.
+- `npm test` also runs the Python and Java implementations' tests (needs `python3`, `javac`), and the
+  functional-programming tests run the generated Haskell with `runghc` when GHC is installed.
+- Test runs can use a lot of memory. On this machine run them capped, with one worker:
+  `systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 npx vitest run --maxWorkers=1`.
 - One browser test: `npx playwright test -g "name"`.
 - Browser tests serve the existing `build/`; rebuild first. `BASE_PATH` must be the same for the build
   and the test run: CI runs everything both with `BASE_PATH=''` and `BASE_PATH=/understand-computers`.

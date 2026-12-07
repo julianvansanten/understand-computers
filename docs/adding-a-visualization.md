@@ -56,6 +56,12 @@ line with `# @<codeLine>` (Java: `// @<codeLine>`) to highlight it during a run,
 `*Test.java` (a class with a `main` method), and the shared tests check that each highlighted step
 exists in every language.
 
+`code` also works without `pseudocode`, as in `functional-programming`: the code panel then shows
+only those languages, without tabs when there is one. A code function receives `(values, seed)`, so
+it can generate code with the same random data as the model (see `functional-programming/*/haskell.ts`).
+Generated Haskell is run with `runghc` (`#lib/platform/runghc.ts`) in the model tests; these tests
+are skipped where GHC is not installed, such as in CI.
+
 To let students intervene, give the model an action type, and handle `actions` from the input at
 their `t`. See `networking/packet-routing`.
 

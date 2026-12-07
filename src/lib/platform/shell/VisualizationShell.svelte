@@ -31,6 +31,7 @@
 	let selection = $state<string | null>(null);
 	let presenting = $state(false);
 	let language = $state('pseudocode');
+	const hasCode = $derived(!!(visualization.pseudocode || visualization.code));
 	const codeId = $props.id();
 	let panelHidden = $state(false);
 	let shareStatus = $state('');
@@ -119,9 +120,12 @@
 	}
 </script>
 
-{#snippet code(pseudocode: NonNullable<AnyVisualization['pseudocode']>)}
-	{@const languages = ['pseudocode', ...Object.keys(visualization.code ?? {})]}
-	{@const shown = languages.includes(language) ? language : 'pseudocode'}
+{#snippet code()}
+	{@const languages = [
+		...(visualization.pseudocode ? ['pseudocode'] : []),
+		...Object.keys(visualization.code ?? {})
+	]}
+	{@const shown = languages.includes(language) ? language : languages[0]!}
 	<Panel title={t('shell.code')}>
 		{#if languages.length > 1}
 			<div class="tabs" role="tablist" aria-label={t('shell.languages')}>
@@ -152,8 +156,8 @@
 		<div role="tabpanel" id="{codeId}-panel" aria-labelledby="{codeId}-{shown}">
 			<Pseudocode
 				lines={shown === 'pseudocode'
-					? pseudocode(run.values)
-					: codeLines(visualization.code![shown]!(run.values))}
+					? visualization.pseudocode!(run.values)
+					: codeLines(visualization.code![shown]!(run.values, run.seed))}
 				current={player.frame?.codeLine}
 				language={shown.toLowerCase()}
 			/>
@@ -190,7 +194,7 @@
 	</header>
 
 	<!-- Pinned while scrolling the settings, unless pseudocode below it must be reachable. -->
-	<div class="main" class:sticky={!visualization.pseudocode || presenting}>
+	<div class="main" class:sticky={!hasCode || presenting}>
 		<div class="stage">
 			<RunView {run} {translate} bind:selection />
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape closes it, also from inside) -->
@@ -218,8 +222,8 @@
 			</span>
 		</section>
 		<div class="controls"><Transport {run} /></div>
-		{#if visualization.pseudocode && !presenting}
-			{@render code(visualization.pseudocode)}
+		{#if hasCode && !presenting}
+			{@render code()}
 		{/if}
 	</div>
 
@@ -233,8 +237,8 @@
 					<RunView {run} {translate} part="Detail" bind:selection />
 				</Panel>
 			{/if}
-			{#if visualization.pseudocode && presenting}
-				{@render code(visualization.pseudocode)}
+			{#if hasCode && presenting}
+				{@render code()}
 			{/if}
 			<Panel title={t('shell.stats')}>
 				<dl>

@@ -5,7 +5,11 @@ const visualizations = [
 	'algorithms/sorting',
 	'algorithms/pathfinding',
 	'networking/packet-routing',
-	'networking/reliable-delivery'
+	'networking/reliable-delivery',
+	'functional-programming/map',
+	'functional-programming/filter',
+	'functional-programming/zip',
+	'functional-programming/fold'
 ];
 const open = async (page: Page, path: string) => {
 	await page.goto(path);
@@ -210,6 +214,80 @@ test('the legend opens from the corner of the drawing, in both modes', async ({ 
 	await expect(item).toBeVisible();
 });
 
+const fp = 'subjects/functional-programming';
+const stepTo = async (page: Page, times: number) => {
+	for (let i = 0; i < times; i++) await page.getByRole('button', { name: 'Stap vooruit' }).click();
+};
+const drawing = (page: Page) => page.locator('.main svg[role="group"]');
+const code = (page: Page) => page.locator('.main').getByRole('region', { name: 'Code' });
+
+test('map shows input, f and output, for a list, a tree and a Maybe', async ({ page }) => {
+	await open(page, `${fp}/map/?size=3&seed=4`);
+	await expect(drawing(page)).toContainText('map :: (a -> b) -> [a] -> [b]');
+	await expect(drawing(page)).toContainText('f = double :: Int -> Int');
+	await expect(code(page)).toContainText('main = print (map double [');
+	// The code block has one language, so no tabs.
+	await expect(page.getByRole('tablist')).toHaveCount(0);
+	await stepTo(page, 3);
+	await expect(explanation(page)).toContainText('Zet');
+	await page.getByLabel('Structuur').selectOption('tree');
+	await expect(drawing(page)).toContainText('fmap :: (a -> b) -> Tree a -> Tree b');
+	await expect(code(page)).toContainText('instance Functor Tree where');
+	await page.getByLabel('Structuur').selectOption('maybe');
+	await page.getByLabel('Waarde').selectOption('nothing');
+	await expect(explanation(page)).toContainText('f wordt niet aangeroepen');
+	await expect(code(page)).toContainText('Nothing :: Maybe Int');
+});
+
+test('filter tests each element and keeps the ones that give True', async ({ page }) => {
+	await open(page, `${fp}/filter/?predicate=greater&size=4&seed=3`);
+	await expect(drawing(page)).toContainText('filter :: (a -> Bool) -> [a] -> [a]');
+	await expect(drawing(page)).toContainText('p = (> 5) :: Int -> Bool');
+	await stepTo(page, 2);
+	await expect(explanation(page)).toContainText(/Test: \(> 5\) \d = (True|False)\./);
+	await page.getByLabel('Predicaat p', { exact: true }).selectOption('isLong');
+	await expect(code(page)).toContainText('isLong w = length w > 3');
+	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
+	await expect(explanation(page)).toContainText('Klaar:');
+});
+
+test('the subject lists its pages in order', async ({ page }) => {
+	await open(page, `${fp}/`);
+	await expect(page.locator('tbody th a')).toHaveText([
+		'map en fmap',
+		'filter',
+		'zip en zipWith',
+		'fold en scan'
+	]);
+});
+
+test('zip drops leftovers, zipWith uses the chosen function', async ({ page }) => {
+	await open(page, `${fp}/zip/?sizeA=3&sizeB=1&seed=2`);
+	await expect(drawing(page)).toContainText('zip :: [a] -> [b] -> [(a, b)]');
+	await stepTo(page, 4);
+	await expect(explanation(page)).toContainText('2 element(en) hebben geen partner');
+	await page.getByLabel('Functie', { exact: true }).selectOption('zipWith');
+	await page.getByLabel('Combinatiefunctie f').selectOption('replicate');
+	await expect(drawing(page)).toContainText('f = replicate :: Int -> Char -> String');
+	await expect(code(page)).toContainText('zipWith replicate');
+});
+
+test('foldl and foldr with (-) give different results, scan keeps every step', async ({ page }) => {
+	const result = async (op: string) => {
+		await open(page, `${fp}/fold/?op=${op}&size=3&seed=5`);
+		await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
+		return explanation(page).textContent();
+	};
+	const left = await result('foldl');
+	const right = await result('foldr');
+	expect(left).not.toBe(right);
+	await open(page, `${fp}/fold/?op=scanr&functionR=evens&size=3&seed=5`);
+	await expect(drawing(page)).toContainText('scanr :: (a -> b -> b) -> b -> [a] -> [b]');
+	await expect(code(page)).toContainText('keepEven x acc = if even x then x : acc else acc');
+	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
+	await expect(explanation(page)).toContainText('is wat foldr geeft');
+});
+
 test('unknown pages explain themselves in the right language', async ({ page }) => {
 	for (const path of ['en/subjects/nope/', 'en/nope/deeper/still/', 'nl/subjects/']) {
 		const response = await page.goto(path);
@@ -233,9 +311,9 @@ for (const size of [
 				await page.emulateMedia({ colorScheme });
 				await open(page, `./${url}`);
 				if (visualizations.includes(path)) {
-					for (let i = 0; i < 12; i++) {
-						await page.getByRole('button', { name: 'Stap vooruit' }).click();
-					}
+					const next = page.getByRole('button', { name: 'Stap vooruit' });
+					// Short runs end earlier; the button is then disabled.
+					for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click();
 				}
 				const overflow = await page.evaluate(
 					() => document.documentElement.scrollWidth - window.innerWidth

@@ -86,8 +86,10 @@ describe.each(all)('%s', (_, subject, id) => {
 			}
 			expect(collectFrames(v.model, input).frames).toEqual(frames);
 			// Every highlighted step must exist in every language, or a tab would lose the current line.
-			for (const source of Object.values<(values: typeof params) => string>(v.code ?? {})) {
-				const ids = codeLines(source(params)).map((line) => line.id);
+			for (const source of Object.values<(values: typeof params, seed: number) => string>(
+				v.code ?? {}
+			)) {
+				const ids = codeLines(source(params, input.seed)).map((line) => line.id);
 				for (const { codeLine } of frames) if (codeLine) expect(ids, codeLine).toContain(codeLine);
 			}
 		}

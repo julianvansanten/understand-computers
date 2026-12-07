@@ -7,9 +7,10 @@ const keywords: Record<string, string> = {
 	pseudocode: 'for|each|from|down|to|while|if|else|return|not|and|or|stop|done',
 	python:
 		'def|return|for|in|while|if|elif|else|not|and|or|is|None|True|False|break|continue|import|from|lambda|pass',
-	java: 'public|private|static|final|class|void|int|double|boolean|var|new|return|for|while|if|else|switch|case|default|break|continue|import|null|true|false'
+	java: 'public|private|static|final|class|void|int|double|boolean|var|new|return|for|while|if|else|switch|case|default|break|continue|import|null|true|false',
+	haskell: 'data|deriving|instance|where|module|import|let|in|if|then|else|case|of|type|class'
 };
-const comments: Record<string, string> = { java: '//.*$' };
+const comments: Record<string, string> = { java: '//.*$', haskell: '--.*$' };
 
 /** Splits a line of code into parts to color. Joined, they give the line back. */
 export function highlight(

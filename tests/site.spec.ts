@@ -137,14 +137,11 @@ test('presentation mode on a digiboard', async ({ page }) => {
 		expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
 		expect(box.y + box.height).toBeLessThanOrEqual(1080);
 	}
-	await expect(page.getByRole('region', { name: 'Pseudocode' })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Code' })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Toon zijpaneel' }).click();
 	// Presenting keeps the pseudocode in the side panel, below the settings.
 	const settings = (await page.locator('aside').getByLabel('Algoritme').boundingBox())!;
-	const code = (await page
-		.locator('aside')
-		.getByRole('region', { name: 'Pseudocode' })
-		.boundingBox())!;
+	const code = (await page.locator('aside').getByRole('region', { name: 'Code' }).boundingBox())!;
 	expect(code.y).toBeGreaterThan(settings.y);
 	await expect(page.getByLabel('Algoritme')).toBeVisible();
 	await page.getByRole('button', { name: 'Stop presenteren' }).click();
@@ -155,10 +152,37 @@ test('the pseudocode is below the controls, which stay in place', async ({ page 
 	await open(page, 'subjects/algorithms/sorting/');
 	const controls = (await page.locator('.controls').boundingBox())!;
 	expect(controls.y + controls.height).toBeLessThanOrEqual(768);
-	const code = page.locator('.main').getByRole('region', { name: 'Pseudocode' });
+	const code = page.locator('.main').getByRole('region', { name: 'Code' });
 	expect((await code.boundingBox())!.y).toBeGreaterThan(controls.y + controls.height);
 	await code.scrollIntoViewIfNeeded();
 	await expect(code).toBeInViewport();
+});
+
+test('the code panel switches between pseudocode and tested Python', async ({ page }) => {
+	await open(page, 'subjects/algorithms/sorting/?algorithm=merge');
+	const tabs = page.getByRole('tablist', { name: 'Taal van de code' });
+	const panel = page.getByRole('tabpanel');
+	await expect(tabs.getByRole('tab', { name: 'Pseudocode' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await expect(panel).toContainText('split in two halves');
+	await tabs.getByRole('tab', { name: 'Pseudocode' }).focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(tabs.getByRole('tab', { name: 'Python' })).toBeFocused();
+	await expect(panel).toContainText('def merge_sort(a):');
+	// Line markers are hidden, and the current step is followed in Python too.
+	await expect(panel).not.toContainText('# @');
+	for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Stap vooruit' }).click();
+	// Splitting is a block of three lines, all highlighted together.
+	const current = panel.locator('li[aria-current]');
+	await expect(current).toHaveCount(3);
+	await expect(current.first()).toContainText('middle = len(a) // 2');
+	await expect(current.last()).toContainText('right = merge_sort(a[middle:])');
+	// The run did not move when the arrow key changed tabs.
+	await expect(step(page)).toContainText('Stap 4 van');
+	await page.getByLabel('Algoritme').selectOption('bubble');
+	await expect(panel).toContainText('def bubble_sort(a):');
 });
 
 test('the legend opens from the corner of the drawing, in both modes', async ({ page }) => {

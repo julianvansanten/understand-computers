@@ -4,6 +4,7 @@ import { decode, defaults, encode, type Parameter } from './engine/parameters.ts
 import { defaultLocale, locales } from './i18n/locales.ts';
 import { platformMessages } from './i18n/messages.ts';
 import { placeholders, type Dictionary } from './i18n/translate.ts';
+import { codeLines } from './shell/highlight.ts';
 import { loadVisualization, subjects, visualizationFiles } from './registry.ts';
 
 function expectComplete(messages: Dictionary) {
@@ -84,6 +85,11 @@ describe.each(all)('%s', (_, subject, id) => {
 				for (const stat of Object.keys(frame.stats ?? {})) expect(v.stats).toContain(stat);
 			}
 			expect(collectFrames(v.model, input).frames).toEqual(frames);
+			// Every highlighted step must exist in every language, or a tab would lose the current line.
+			for (const source of Object.values<(values: typeof params) => string>(v.code ?? {})) {
+				const ids = codeLines(source(params)).map((line) => line.id);
+				for (const { codeLine } of frames) if (codeLine) expect(ids, codeLine).toContain(codeLine);
+			}
 		}
 	});
 });

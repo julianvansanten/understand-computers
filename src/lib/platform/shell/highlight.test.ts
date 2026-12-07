@@ -49,6 +49,13 @@ it('marks a block of lines from begin to end', () => {
 	]);
 });
 
+it('handles Java comments, keywords and // markers', () => {
+	expect(show2('int i = 0; // @take', 'java')).toBe(
+		'[keyword:int] i = [number:0]; [comment:// @take]'
+	);
+	expect(codeLines('} // @rest end\nx++;').map((line) => line.text)).toEqual(['}', 'x++;']);
+});
+
 it('reads line markers and hides them', () => {
 	expect(codeLines('def f(a):\n    return a  # @done\n\n')).toEqual([
 		{ id: 'line-0', text: 'def f(a):' },

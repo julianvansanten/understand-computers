@@ -183,6 +183,11 @@ test('the code panel switches between pseudocode and tested Python', async ({ pa
 	await expect(step(page)).toContainText('Stap 4 van');
 	await page.getByLabel('Algoritme').selectOption('bubble');
 	await expect(panel).toContainText('def bubble_sort(a):');
+	await tabs.getByRole('tab', { name: 'Python' }).focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(tabs.getByRole('tab', { name: 'Java' })).toHaveAttribute('aria-selected', 'true');
+	await expect(panel).toContainText('public class BubbleSort');
+	await expect(panel).not.toContainText('// @');
 });
 
 test('the legend opens from the corner of the drawing, in both modes', async ({ page }) => {

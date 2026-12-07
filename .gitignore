@@ -8,3 +8,4 @@ playwright-report
 !.env.example
 # Written by scripts/theme.mjs
 static/theme.css
+__pycache__

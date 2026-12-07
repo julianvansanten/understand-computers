@@ -6,6 +6,7 @@
 	import Legend from './Legend.svelte';
 	import ParameterPanel from './ParameterPanel.svelte';
 	import Pseudocode from './Pseudocode.svelte';
+	import { codeLines } from './highlight.ts';
 	import RunView from './RunView.svelte';
 	import Transport from './Transport.svelte';
 	import { FRAME_LIMIT } from '../engine/model.ts';
@@ -29,6 +30,8 @@
 
 	let selection = $state<string | null>(null);
 	let presenting = $state(false);
+	let language = $state('pseudocode');
+	const codeId = $props.id();
 	let panelHidden = $state(false);
 	let shareStatus = $state('');
 	let urlTimer: ReturnType<typeof setTimeout> | undefined;
@@ -117,8 +120,44 @@
 </script>
 
 {#snippet code(pseudocode: NonNullable<AnyVisualization['pseudocode']>)}
-	<Panel title={t('shell.pseudocode')}>
-		<Pseudocode lines={pseudocode(run.values)} current={player.frame?.codeLine} />
+	{@const languages = ['pseudocode', ...Object.keys(visualization.code ?? {})]}
+	{@const shown = languages.includes(language) ? language : 'pseudocode'}
+	<Panel title={t('shell.code')}>
+		{#if languages.length > 1}
+			<div class="tabs" role="tablist" aria-label={t('shell.languages')}>
+				{#each languages as name (name)}
+					<button
+						type="button"
+						role="tab"
+						id="{codeId}-{name}"
+						aria-selected={name === shown}
+						aria-controls="{codeId}-panel"
+						tabindex={name === shown ? 0 : -1}
+						onclick={() => (language = name)}
+						onkeydown={(event) => {
+							const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+							if (!step) return;
+							event.preventDefault();
+							event.stopPropagation();
+							const next = languages.at((languages.indexOf(name) + step) % languages.length)!;
+							language = next;
+							document.getElementById(`${codeId}-${next}`)?.focus();
+						}}
+					>
+						{name === 'pseudocode' ? t('shell.pseudocode') : name}
+					</button>
+				{/each}
+			</div>
+		{/if}
+		<div role="tabpanel" id="{codeId}-panel" aria-labelledby="{codeId}-{shown}">
+			<Pseudocode
+				lines={shown === 'pseudocode'
+					? pseudocode(run.values)
+					: codeLines(visualization.code![shown]!(run.values))}
+				current={player.frame?.codeLine}
+				language={shown.toLowerCase()}
+			/>
+		</div>
 	</Panel>
 {/snippet}
 
@@ -251,6 +290,27 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 		min-width: 0;
+	}
+	.tabs {
+		display: flex;
+		gap: var(--space-1);
+		margin-bottom: var(--space-3);
+		border-bottom: 1.5px solid var(--line);
+	}
+	[role='tab'] {
+		min-height: var(--target);
+		padding: 0 var(--space-4);
+		border: 0;
+		border-bottom: 3px solid transparent;
+		margin-bottom: -1.5px;
+		background: none;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	[role='tab'][aria-selected='true'] {
+		border-color: var(--pen);
+		color: var(--ink);
+		font-weight: 700;
 	}
 	.sticky {
 		position: sticky;

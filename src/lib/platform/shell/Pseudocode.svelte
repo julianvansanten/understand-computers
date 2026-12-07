@@ -1,17 +1,21 @@
 <script lang="ts">
 	import type { CodeLine } from '../visualization.ts';
 	import { highlight } from './highlight.ts';
-	let { lines, current }: { lines: CodeLine[]; current: string | undefined } = $props();
+	let {
+		lines,
+		current,
+		language = 'pseudocode'
+	}: { lines: CodeLine[]; current: string | undefined; language?: string } = $props();
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (scrolls sideways, so must be reachable by keyboard) -->
 <ol tabindex="0">
-	{#each lines as line, index (line.id)}
+	{#each lines as line, index (index)}
 		<li aria-current={line.id === current ? 'step' : undefined}>
 			<!-- The list already tells screen readers the line number. -->
 			<span class="gutter" aria-hidden="true">{index + 1}</span>
 			<code>
-				{#each highlight(line.text) as token, i (i)}{#if token.kind === 'plain'}{token.text}{:else}<span
+				{#each highlight(line.text, language) as token, i (i)}{#if token.kind === 'plain'}{token.text}{:else}<span
 							class={token.kind}
 						>
 							{token.text}
@@ -57,6 +61,13 @@
 	}
 	.number {
 		color: var(--accent-purple);
+	}
+	.string {
+		color: var(--accent-purple);
+	}
+	.comment {
+		color: var(--ink-soft);
+		font-style: italic;
 	}
 	.call {
 		font-weight: 700;

@@ -49,6 +49,12 @@ export const model: Model<SearchValues, SearchState> = {
 - `codeLine` is the id of a line from your `pseudocode`, if you have one.
 - Keep a run below 20,000 frames, also at the highest settings.
 
+Real implementations appear as extra tabs next to the pseudocode: put them in `python/`, import them
+with `?raw`, and pass `code: { Python: (values) => source }` in `index.ts`. End a line with
+`# @<codeLine>` to highlight it during a run, or mark a block with `# @<codeLine> begin` and
+`# @<codeLine> end` (markers are not shown). Every `test_*.py` there runs
+with `npm test`, and the shared tests check that each highlighted step exists in every language.
+
 To let students intervene, give the model an action type, and handle `actions` from the input at
 their `t`. See `networking/packet-routing`.
 

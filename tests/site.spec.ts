@@ -10,7 +10,8 @@ const visualizations = [
 	'functional-programming/map',
 	'functional-programming/filter',
 	'functional-programming/zip',
-	'functional-programming/fold'
+	'functional-programming/fold',
+	'compilers/first-follow-start'
 ];
 const open = async (page: Page, path: string) => {
 	await page.goto(path);
@@ -304,6 +305,21 @@ test('distance vector follows one router and builds every table', async ({ page 
 	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
 	await expect(explanation(page)).toContainText('alle routeringstabellen zijn klaar');
 	await expect(global).not.toContainText('∞');
+});
+
+test('first-follow-start reaches the lecture sets and the LL(1) verdict', async ({ page }) => {
+	await open(page, 'subjects/compilers/first-follow-start/?set=follow&grammar=slide3');
+	const stage = page.getByRole('group', { name: 'Grammatica met de FOLLOW-verzamelingen' });
+	await seek(page, 100000);
+	await expect(explanation(page)).toContainText('veranderde geen enkele FOLLOW-verzameling');
+	await expect(stage).toContainText('eof c b');
+	await expect(page.getByRole('table', { name: 'FIRST (al berekend)' })).toContainText('{c, ε}');
+	await page.getByLabel('Bereken').selectOption('start');
+	await seek(page, 100000);
+	await expect(explanation(page)).toHaveText('Er is overlap: de grammatica is niet LL(1).');
+	await expect(page.getByRole('group', { name: /START/ })).toContainText(
+		'Geen LL(1): START-verzamelingen overlappen'
+	);
 });
 
 test('reliable delivery shows both window rules and the maximum rate', async ({ page }) => {

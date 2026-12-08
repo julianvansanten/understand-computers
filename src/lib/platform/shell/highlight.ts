@@ -4,7 +4,7 @@ export type TokenKind = 'keyword' | 'number' | 'string' | 'comment' | 'call' | '
 
 // shortcut: fixed word lists, so these words are also marked inside prose lines; enough for teaching code.
 const keywords: Record<string, string> = {
-	pseudocode: 'for|each|from|down|to|while|if|else|return|not|and|or|stop|done',
+	pseudocode: 'for|each|from|down|to|while|if|then|else|do|break|return|not|and|or|stop|done',
 	python:
 		'def|return|for|in|while|if|elif|else|not|and|or|is|None|True|False|break|continue|import|from|lambda|pass',
 	java: 'public|private|static|final|class|void|int|double|boolean|var|new|return|for|while|if|else|switch|case|default|break|continue|import|null|true|false',

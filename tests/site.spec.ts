@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const visualizations = [
 	'algorithms/sorting',
 	'algorithms/pathfinding',
+	'networking/distance-vector',
 	'networking/packet-routing',
 	'networking/reliable-delivery',
 	'functional-programming/map',
@@ -38,7 +39,7 @@ test('from welcome page to a visualization', async ({ page }) => {
 	await expect(page).toHaveURL(/\/subjects\/$/);
 	await page.getByRole('link', { name: 'Netwerken' }).click();
 	await expect(page).toHaveURL(/\/subjects\/networking\/$/);
-	await expect(page.getByRole('table').getByRole('row')).toHaveCount(3);
+	await expect(page.getByRole('table').getByRole('row')).toHaveCount(4);
 	await page.getByRole('link', { name: 'Pakketten routeren' }).click();
 	await expect(page).toHaveURL(/\/subjects\/networking\/packet-routing\/$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pakketten routeren');
@@ -286,6 +287,45 @@ test('foldl and foldr with (-) give different results, scan keeps every step', a
 	await expect(code(page)).toContainText('keepEven x acc = if even x then x : acc else acc');
 	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
 	await expect(explanation(page)).toContainText('is wat foldr geeft');
+});
+
+test('distance vector follows one router and builds every table', async ({ page }) => {
+	await open(page, 'subjects/networking/distance-vector/?size=5&node=E');
+	const node = page.getByLabel('Volg router');
+	await expect(node.locator('option')).toHaveText(['A', 'B', 'C', 'D', 'E']);
+	await expect(node).toHaveValue('E');
+	// Fewer routers than the one followed: back to A.
+	await page.getByLabel('Aantal routers').fill('4');
+	await expect(node).toHaveValue('A');
+	await expect(page.locator('.main svg[role="group"]')).toContainText('Routeringstabel van A');
+	const global = page.getByRole('table', { name: /Globaal beeld/ });
+	await expect(global.locator('tr[aria-current]')).toHaveCount(1);
+	await expect(global.locator('tr[aria-current] th')).toHaveText('A');
+	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
+	await expect(explanation(page)).toContainText('alle routeringstabellen zijn klaar');
+	await expect(global).not.toContainText('∞');
+});
+
+test('reliable delivery shows both window rules and the maximum rate', async ({ page }) => {
+	await open(page, 'subjects/networking/reliable-delivery/?protocol=sliding-window&sws=3&rws=2');
+	const info = page.getByRole('region', { name: 'Vensters en snelheid' });
+	await expect(info).toContainText('LFS − LAR ≤ SWS');
+	await expect(info).toContainText('LAF − LFR ≤ RWS');
+	await expect(info).toContainText('3 × 1000 / 680 = 4,4 pakketten per seconde');
+	await expect(page.getByLabel('Ontvangstvenster (RWS)').locator('option')).toHaveText([
+		'1',
+		'2',
+		'3'
+	]);
+	await page.getByLabel('Protocol').selectOption('stop-and-wait');
+	await expect(info).toContainText('1 pakket per RTT = 1000 / 680 = 1,5 pakketten per seconde');
+	await expect(page.locator('.main').getByRole('region', { name: 'Code' })).toContainText(
+		'on timeout: send the same frame again'
+	);
+	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('100000');
+	// Stop-and-wait at the end: everything sent and acknowledged.
+	await expect(info).toContainText('9 − 9 ≤ 1');
+	await expect(info).toContainText('10 − 9 ≤ 1');
 });
 
 test('unknown pages explain themselves in the right language', async ({ page }) => {

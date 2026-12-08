@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectFrames, frameIndexAt } from './model.ts';
-import { choice, decode, defineParameters, encode, range } from './parameters.ts';
+import { choice, decode, defineParameters, encode, normalize, range } from './parameters.ts';
 import { Player } from './player.svelte.ts';
 import { createRng } from './rng.ts';
 import { translate } from '../i18n/translate.ts';
@@ -29,6 +29,25 @@ describe('parameters', () => {
 	it('falls back on unknown options and seeds', () => {
 		const result = decode(parameters, new URLSearchParams('mode=zzz&seed=-5'));
 		expect(result).toEqual({ values: { mode: 'a', size: 16 }, seed: 1 });
+	});
+});
+
+describe('choices that depend on other values', () => {
+	const nodes = defineParameters({
+		size: range({ min: 3, max: 7, step: 1, default: 7 }),
+		node: choice(['A', 'B', 'C', 'D', 'E', 'F', 'G'], 'A', {
+			available: (v) => ['A', 'B', 'C', 'D', 'E', 'F', 'G'].slice(0, v.size as number)
+		})
+	});
+	it('keeps an available choice and replaces one that is gone', () => {
+		expect(normalize(nodes, { size: 5, node: 'E' })).toEqual({ size: 5, node: 'E' });
+		expect(normalize(nodes, { size: 4, node: 'E' })).toEqual({ size: 4, node: 'A' });
+	});
+	it('corrects links', () => {
+		expect(decode(nodes, new URLSearchParams('size=4&node=G')).values).toEqual({
+			size: 4,
+			node: 'A'
+		});
 	});
 });
 

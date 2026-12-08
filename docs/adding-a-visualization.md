@@ -12,6 +12,7 @@ it up. The `sorting` folder is a good example to copy.
 | `model.test.ts` | Proof that it is correct                                           |
 | `Stage.svelte`  | The drawing, without any logic of the simulation                   |
 | `Detail.svelte` | Optional extra panel, such as a table                              |
+| `Info.svelte`   | Optional panel below the code, such as rules or formulas           |
 | `messages.ts`   | All texts, in every language                                       |
 | `index.ts`      | Ties these together                                                |
 

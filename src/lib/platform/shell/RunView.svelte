@@ -12,7 +12,7 @@
 	}: {
 		run: Run;
 		translate: Translate;
-		part?: 'Stage' | 'Detail';
+		part?: 'Stage' | 'Detail' | 'Info';
 		selection?: string | null;
 	} = $props();
 

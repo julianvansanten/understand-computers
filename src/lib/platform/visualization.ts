@@ -55,6 +55,8 @@ export interface Visualization<P extends Parameters, S, A = never> {
 	model: Model<ParameterValues<P>, S, A>;
 	Stage: Component<StageProps<S, ParameterValues<P>, A>>;
 	Detail?: Component<StageProps<S, ParameterValues<P>, A>>;
+	/** Shown right below the code panel, such as invariants or formulas that belong to the code. */
+	Info?: Component<StageProps<S, ParameterValues<P>, A>>;
 	/** Needs: param.<name>, param.<name>.<option>, stat.<name>, legend.<state>, and what the model explains. */
 	messages: Dictionary;
 	legend: StateName[];

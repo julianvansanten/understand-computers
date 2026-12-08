@@ -45,10 +45,17 @@
 	const boxX = (number: number) => 940 - (s.total - number) * box;
 	const numbers = $derived(Array.from({ length: s.total }, (_, i) => i));
 	const senderState = (number: number): StateName =>
-		number < s.base ? 'done' : number < s.highest ? 'candidate' : 'idle';
+		number <= s.lar ? 'done' : number <= s.lfs ? 'candidate' : 'idle';
 	const receiverState = (number: number): StateName =>
-		number < s.delivered.length ? 'done' : 'idle';
-	const waiting = $derived(s.timerEndsAt === null ? 0 : Math.max(0, s.timerEndsAt - time));
+		number <= s.lfr ? 'done' : s.buffered.includes(number) ? 'candidate' : 'idle';
+	/** The timer that expires first. */
+	const timer = $derived(
+		s.timers.length ? s.timers.reduce((a, b) => (b.endsAt < a.endsAt ? b : a)) : null
+	);
+	const waiting = $derived(timer ? Math.max(0, timer.endsAt - time) : 0);
+	/** A window from frame `from` to `to`, clipped to the frames that exist. */
+	const windowPath = (from: number, to: number, top: number) =>
+		`M${boxX(Math.max(0, from))} ${top - 3}V${top + 34}H${boxX(Math.min(to + 1, s.total))}V${top - 3}`;
 </script>
 
 {#snippet row(top: number, label: string, state: (number: number) => StateName)}
@@ -114,7 +121,9 @@
 	<rect class="header" x="-960" y="-100" width="2880" height={TOP + 78} />
 	{@render row(8, t('row.sender'), senderState)}
 	{@render row(54, t('row.receiver'), receiverState)}
-	<path class="window" d="M{boxX(s.base)} 5V42H{boxX(Math.min(s.base + s.window, s.total))}V5" />
+	<!-- Send window: LAR + 1 to LAR + SWS. Receive window: LFR + 1 to LAF. -->
+	<path class="window" d={windowPath(s.lar + 1, s.lar + s.sws, 8)} />
+	<path class="window" d={windowPath(s.lfr + 1, s.laf, 54)} />
 	<line class="side" x1={SENDER} y1={TOP - 22} x2={SENDER} y2={BOTTOM} />
 	<line class="side" x1={RECEIVER} y1={TOP - 22} x2={RECEIVER} y2={BOTTOM} />
 	<line class="now" x1={SENDER - 30} y1={y(time)} x2={RECEIVER + 30} y2={y(time)} />
@@ -131,7 +140,7 @@
 			y={y(time)}
 			style:font-size="calc(16px * var(--stage-text))"
 		>
-			{t('timer', { left: Math.round(waiting) })}
+			{t('timer', { number: timer!.number, left: Math.round(waiting) })}
 		</text>
 	{/if}
 </Stage>

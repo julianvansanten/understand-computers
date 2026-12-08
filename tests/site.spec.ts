@@ -306,6 +306,28 @@ test('distance vector follows one router and builds every table', async ({ page 
 	await expect(global).not.toContainText('∞');
 });
 
+test('reliable delivery shows both window rules and the maximum rate', async ({ page }) => {
+	await open(page, 'subjects/networking/reliable-delivery/?protocol=sliding-window&sws=3&rws=2');
+	const info = page.getByRole('region', { name: 'Vensters en snelheid' });
+	await expect(info).toContainText('LFS − LAR ≤ SWS');
+	await expect(info).toContainText('LAF − LFR ≤ RWS');
+	await expect(info).toContainText('3 × 1000 / 680 = 4,4 pakketten per seconde');
+	await expect(page.getByLabel('Ontvangstvenster (RWS)').locator('option')).toHaveText([
+		'1',
+		'2',
+		'3'
+	]);
+	await page.getByLabel('Protocol').selectOption('stop-and-wait');
+	await expect(info).toContainText('1 pakket per RTT = 1000 / 680 = 1,5 pakketten per seconde');
+	await expect(page.locator('.main').getByRole('region', { name: 'Code' })).toContainText(
+		'on timeout: send the same frame again'
+	);
+	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('100000');
+	// Stop-and-wait at the end: everything sent and acknowledged.
+	await expect(info).toContainText('9 − 9 ≤ 1');
+	await expect(info).toContainText('10 − 9 ≤ 1');
+});
+
 test('unknown pages explain themselves in the right language', async ({ page }) => {
 	for (const path of ['en/subjects/nope/', 'en/nope/deeper/still/', 'nl/subjects/']) {
 		const response = await page.goto(path);

@@ -225,6 +225,9 @@
 		{#if hasCode && !presenting}
 			{@render code()}
 		{/if}
+		{#if visualization.Info && !presenting}
+			<RunView {run} {translate} part="Info" bind:selection />
+		{/if}
 	</div>
 
 	{#if !panelHidden}
@@ -239,6 +242,9 @@
 			{/if}
 			{#if hasCode && presenting}
 				{@render code()}
+			{/if}
+			{#if visualization.Info && presenting}
+				<RunView {run} {translate} part="Info" bind:selection />
 			{/if}
 			<Panel title={t('shell.stats')}>
 				<dl>
@@ -354,6 +360,18 @@
 		background: var(--paper);
 		border: 1.5px solid var(--line-strong);
 		border-radius: var(--radius);
+	}
+	/* Phones: it covers less of the drawing, and stays above the 24px minimum target. */
+	@media (max-width: 40rem) {
+		.legend {
+			top: var(--space-1);
+			left: var(--space-1);
+		}
+		.legend summary {
+			min-height: 1.75rem;
+			padding: 0 var(--space-2);
+			font-size: var(--text-s);
+		}
 	}
 	.explanation {
 		display: flex;

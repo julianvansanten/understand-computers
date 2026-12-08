@@ -49,7 +49,7 @@
 						value={run.values[key]}
 						onchange={(event) => change(key, event.currentTarget.value)}
 					>
-						{#each parameter.options as option (option)}
+						{#each parameter.available?.(run.values) ?? parameter.options as option (option)}
 							<option value={option}>{translate(`param.${key}.${option}`)}</option>
 						{/each}
 					</select>

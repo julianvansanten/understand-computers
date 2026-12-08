@@ -1,7 +1,7 @@
 import type { VisualizationMeta } from '#lib/platform/visualization.ts';
 
 export default {
-	order: 2,
+	order: 3,
 	level: 3,
 	minutes: 30,
 	curriculum: ['informatica-2019:E'],

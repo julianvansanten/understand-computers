@@ -1,6 +1,6 @@
 import type { AnyVisualization } from '../visualization.ts';
 import { collectFrames, type TimedAction } from './model.ts';
-import { defaults, MAX_SEED, type AnyValues } from './parameters.ts';
+import { defaults, MAX_SEED, normalize, type AnyValues } from './parameters.ts';
 import { Player } from './player.svelte.ts';
 
 /** One run of a visualization: parameters + seed + actions, and the player that shows it. */
@@ -21,7 +21,7 @@ export class Run {
 
 	/** Starts a new run from the beginning. */
 	setup(values: AnyValues, seed: number) {
-		this.values = values;
+		this.values = normalize(this.visualization.parameters, values);
 		this.seed = seed;
 		this.actions = [];
 		this.player.playing = false;

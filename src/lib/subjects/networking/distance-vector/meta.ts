@@ -1,7 +1,7 @@
 import type { VisualizationMeta } from '#lib/platform/visualization.ts';
 
 export default {
-	order: 1,
+	order: 2,
 	level: 2,
 	minutes: 25,
 	curriculum: [],

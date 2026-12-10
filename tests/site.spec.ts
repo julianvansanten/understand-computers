@@ -7,6 +7,7 @@ const visualizations = [
 	'networking/distance-vector',
 	'networking/packet-routing',
 	'networking/reliable-delivery',
+	'networking/spanning-tree',
 	'functional-programming/map',
 	'functional-programming/filter',
 	'functional-programming/zip',
@@ -39,7 +40,7 @@ test('from welcome page to a visualization', async ({ page }) => {
 	await expect(page).toHaveURL(/\/subjects\/$/);
 	await page.getByRole('link', { name: 'Netwerken' }).click();
 	await expect(page).toHaveURL(/\/subjects\/networking\/$/);
-	await expect(page.getByRole('table').getByRole('row')).toHaveCount(4);
+	await expect(page.getByRole('table').getByRole('row')).toHaveCount(5);
 	await page.getByRole('link', { name: 'Pakketten routeren' }).click();
 	await expect(page).toHaveURL(/\/subjects\/networking\/packet-routing\/$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pakketten routeren');
@@ -304,6 +305,14 @@ test('distance vector follows one router and builds every table', async ({ page 
 	await page.getByRole('slider', { name: 'Tijdlijn' }).fill('1000');
 	await expect(explanation(page)).toContainText('alle routeringstabellen zijn klaar');
 	await expect(global).not.toContainText('∞');
+});
+
+test('spanning tree settles with S1 as root and blocks the loop in the ring', async ({ page }) => {
+	await open(page, 'subjects/networking/spanning-tree/');
+	await seek(page, 100000);
+	await expect(explanation(page)).toContainText('Geblokkeerde poorten: 1. Daardoor');
+	const table = page.getByRole('table', { name: /Wat elke switch denkt/ });
+	await expect(table.getByRole('row', { name: /^S7 / })).toHaveText(/S7\s*\(S1, 3\)\s*S3\s*S5/);
 });
 
 test('reliable delivery shows both window rules and the maximum rate', async ({ page }) => {
